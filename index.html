@@ -1,0 +1,1778 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Численные методы: Интерактивный курс (32 часа)</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        :root {
+            --primary: #4f46e5; --primary-dark: #4338ca;
+            --secondary: #059669; --accent: #d97706;
+            --danger: #dc2626; --info: #3b82f6; --success: #22c55e;
+            --dark: #1e293b; --light: #f8fafc; --gray: #64748b;
+            --shadow: 0 10px 40px rgba(0,0,0,0.15);
+            --radius: 16px; --transition: all 0.25s ease;
+        }
+        body {
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+            background: linear-gradient(135deg, #667eea15 0%, #764ba215 100%);
+            min-height: 100vh; color: var(--dark); line-height: 1.7;
+            font-size: 15px;
+        }
+        .app-container { max-width: 1400px; margin: 0 auto; padding: 15px; }
+        
+        /* Header */
+        .header {
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            color: white; padding: 30px; border-radius: var(--radius);
+            margin-bottom: 20px; box-shadow: var(--shadow);
+            display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 15px;
+        }
+        .header-info h1 { font-size: 1.8rem; margin-bottom: 5px; }
+        .header-info p { opacity: 0.95; font-size: 1rem; }
+        .header-stats {
+            display: flex; gap: 12px; flex-wrap: wrap;
+            background: rgba(255,255,255,0.15); padding: 12px 20px;
+            border-radius: 12px;
+        }
+        .stat-item { text-align: center; }
+        .stat-value { font-size: 1.5rem; font-weight: bold; display: block; }
+        .stat-label { font-size: 0.85rem; opacity: 0.9; }
+        
+        /* Sidebar + Main Layout */
+        .main-layout { display: grid; grid-template-columns: 280px 1fr; gap: 20px; }
+        @media (max-width: 1024px) { .main-layout { grid-template-columns: 1fr; } }
+        
+        /* Sidebar Navigation */
+        .sidebar {
+            background: white; border-radius: var(--radius); padding: 20px;
+            box-shadow: var(--shadow); position: sticky; top: 20px; height: fit-content;
+            max-height: calc(100vh - 40px); overflow-y: auto;
+        }
+        .sidebar h3 { color: var(--primary); margin-bottom: 15px; font-size: 1.1rem; }
+        .module-list { list-style: none; }
+        .module-item {
+            padding: 10px 12px; margin: 4px 0; border-radius: 8px;
+            cursor: pointer; transition: var(--transition); font-size: 0.9rem;
+            display: flex; align-items: center; gap: 8px;
+        }
+        .module-item:hover { background: #e0e7ff; color: var(--primary); }
+        .module-item.active { background: var(--primary); color: white; }
+        .module-item.completed { border-left: 3px solid var(--secondary); }
+        .module-badge {
+            background: var(--gray); color: white; padding: 2px 8px;
+            border-radius: 10px; font-size: 0.75rem; margin-left: auto;
+        }
+        .module-item.active .module-badge { background: white; color: var(--primary); }
+        
+        /* Main Content */
+        .content-area {
+            background: white; border-radius: var(--radius); padding: 30px;
+            box-shadow: var(--shadow); min-height: 600px;
+        }
+        .content-header {
+            display: flex; justify-content: space-between; align-items: center;
+            margin-bottom: 25px; padding-bottom: 15px; border-bottom: 2px solid #e2e8f0;
+        }
+        .content-title { font-size: 1.6rem; color: var(--primary); }
+        .content-progress {
+            display: flex; align-items: center; gap: 10px; font-size: 0.9rem;
+        }
+        .progress-mini { width: 120px; height: 8px; background: #e2e8f0; border-radius: 4px; overflow: hidden; }
+        .progress-mini-fill { height: 100%; background: var(--secondary); transition: width 0.3s; }
+        
+        /* Lesson Content */
+        .lesson-section { display: none; animation: fadeIn 0.4s ease; }
+        .lesson-section.active { display: block; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        
+        .theory-box {
+            background: #eff6ff; border: 2px solid var(--info); border-radius: 12px;
+            padding: 20px; margin: 18px 0;
+        }
+        .theory-box h4 { color: var(--info); margin-bottom: 12px; display: flex; align-items: center; gap: 8px; }
+        
+        .formula-box {
+            background: #1e293b; color: #e2e8f0; padding: 18px; border-radius: 10px;
+            margin: 12px 0; font-family: 'Courier New', monospace; font-size: 1rem;
+            overflow-x: auto; line-height: 1.8;
+        }
+        
+        .example-box {
+            background: #f0fdf4; border: 2px solid var(--secondary); border-radius: 12px;
+            padding: 20px; margin: 18px 0;
+        }
+        .example-box h4 { color: var(--secondary); margin-bottom: 12px; }
+        
+        .warning-box {
+            background: #fffbeb; border: 2px solid var(--accent); border-radius: 12px;
+            padding: 18px; margin: 18px 0;
+        }
+        
+        .note-box {
+            background: #fefce8; border-left: 5px solid var(--accent);
+            padding: 16px; margin: 15px 0; border-radius: 0 8px 8px 0;
+        }
+        
+        /* Tables */
+        .table-container { overflow-x: auto; margin: 18px 0; border-radius: 10px; }
+        table { width: 100%; border-collapse: collapse; font-size: 14px; }
+        th, td { padding: 12px 15px; text-align: left; border-bottom: 1px solid #e2e8f0; }
+        th { background: var(--primary); color: white; font-weight: 600; }
+        tr:hover { background: #f8fafc; }
+        
+        /* Interactive Elements */
+        .interactive-panel {
+            background: white; border: 2px solid #e0e7ff; border-radius: 12px;
+            padding: 22px; margin: 20px 0;
+        }
+        .input-group { display: flex; gap: 12px; margin: 12px 0; flex-wrap: wrap; align-items: center; }
+        .input-group label { font-weight: 600; min-width: 160px; font-size: 0.95rem; }
+        input, select, textarea {
+            padding: 10px 14px; border: 2px solid #e2e8f0; border-radius: 8px;
+            font-size: 14px; flex: 1; min-width: 150px; transition: var(--transition);
+        }
+        input:focus, select:focus { outline: none; border-color: var(--primary); box-shadow: 0 0 0 3px rgba(79,70,229,0.1); }
+        
+        .btn {
+            padding: 10px 22px; border: none; border-radius: 8px; cursor: pointer;
+            font-weight: 600; font-size: 14px; margin: 4px; transition: var(--transition);
+            display: inline-flex; align-items: center; gap: 6px;
+        }
+        .btn-primary { background: var(--primary); color: white; }
+        .btn-primary:hover { background: var(--primary-dark); transform: translateY(-2px); }
+        .btn-success { background: var(--secondary); color: white; }
+        .btn-success:hover { background: #047857; transform: translateY(-2px); }
+        .btn-accent { background: var(--accent); color: white; }
+        .btn-outline { background: transparent; border: 2px solid var(--primary); color: var(--primary); }
+        .btn-outline:hover { background: #e0e7ff; }
+        
+        .result-box {
+            background: linear-gradient(135deg, #f0fdf4, #dcfce7);
+            border: 2px solid var(--secondary); border-radius: 12px;
+            padding: 18px; margin: 15px 0; display: none; animation: slideIn 0.3s;
+        }
+        .result-box.show { display: block; }
+        .result-box.error { background: #fee2e2; border-color: var(--danger); }
+        @keyframes slideIn { from { opacity: 0; transform: translateX(-10px); } to { opacity: 1; transform: translateX(0); } }
+        
+        /* Task Cards */
+        .task-card {
+            background: var(--light); border-radius: 12px; padding: 20px;
+            margin: 15px 0; border-left: 4px solid var(--primary);
+        }
+        .task-card h4 { color: var(--primary); margin-bottom: 12px; }
+        .task-solution {
+            background: white; border-left: 4px solid var(--secondary);
+            padding: 15px; margin-top: 12px; border-radius: 0 8px 8px 0; display: none;
+        }
+        .task-solution.show { display: block; }
+        
+        /* Quiz */
+        .quiz-container { background: white; border-radius: 12px; padding: 25px; margin: 18px 0; }
+        .quiz-question { font-size: 1.1rem; font-weight: 600; margin-bottom: 18px; }
+        .quiz-option {
+            display: block; padding: 14px 18px; margin: 10px 0;
+            background: var(--light); border: 2px solid #e2e8f0;
+            border-radius: 10px; cursor: pointer; transition: var(--transition);
+        }
+        .quiz-option:hover { border-color: var(--primary); background: #eef2ff; }
+        .quiz-option.selected { border-color: var(--primary); background: #e0e7ff; }
+        .quiz-option.correct { background: #dcfce7; border-color: var(--secondary); }
+        .quiz-option.incorrect { background: #fee2e2; border-color: var(--danger); }
+        
+        /* Progress Bar */
+        .progress-bar { height: 12px; background: #e2e8f0; border-radius: 6px; overflow: hidden; margin: 15px 0; }
+        .progress-fill { height: 100%; background: linear-gradient(90deg, var(--primary), var(--secondary)); transition: width 0.4s; }
+        
+        /* Lists */
+        ul, ol { margin-left: 28px; margin-bottom: 12px; }
+        li { margin: 6px 0; }
+        .step-list { counter-reset: step; list-style: none; margin-left: 0; }
+        .step-list li {
+            counter-increment: step; padding: 12px 15px; margin: 8px 0;
+            background: white; border-radius: 8px; border-left: 4px solid var(--primary);
+            position: relative; padding-left: 50px; font-size: 0.95rem;
+        }
+        .step-list li::before {
+            content: counter(step); position: absolute; left: 12px; top: 50%;
+            transform: translateY(-50%); background: var(--primary); color: white;
+            width: 28px; height: 28px; border-radius: 50%;
+            display: flex; align-items: center; justify-content: center; font-weight: bold; font-size: 13px;
+        }
+        
+        .highlight {
+            background: linear-gradient(120deg, #fef08a 0%, #fef08a 100%);
+            background-size: 100% 35%; background-position: 0 90%;
+            background-repeat: no-repeat; padding: 0 3px; font-weight: 600;
+        }
+        
+        /* Canvas */
+        canvas { max-width: 100%; border: 2px solid #e2e8f0; border-radius: 12px; margin: 15px 0; background: white; }
+        
+        /* Responsive */
+        @media (max-width: 768px) {
+            .header { flex-direction: column; text-align: center; }
+            .header-stats { justify-content: center; }
+            .content-header { flex-direction: column; align-items: flex-start; gap: 10px; }
+            .input-group { flex-direction: column; align-items: stretch; }
+            .input-group label { min-width: auto; }
+        }
+    </style>
+</head>
+<body>
+<div class="app-container">
+
+    <!-- Header -->
+    <header class="header">
+        <div class="header-info">
+            <h1>🔢 Численные методы</h1>
+            <p>Интерактивный курс • 32 академических часа • СПО</p>
+        </div>
+        <div class="header-stats">
+            <div class="stat-item">
+                <span class="stat-value" id="totalHours">0/32</span>
+                <span class="stat-label">часов</span>
+            </div>
+            <div class="stat-item">
+                <span class="stat-value" id="completedLessons">0/16</span>
+                <span class="stat-label">занятий</span>
+            </div>
+            <div class="stat-item">
+                <span class="stat-value" id="courseProgress">0%</span>
+                <span class="stat-label">прогресс</span>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Layout -->
+    <div class="main-layout">
+        
+        <!-- Sidebar Navigation -->
+        <aside class="sidebar">
+            <h3>📚 Программа курса</h3>
+            <ul class="module-list" id="moduleList">
+                <!-- Modules will be generated by JS -->
+            </ul>
+            
+            <div style="margin-top: 25px; padding-top: 20px; border-top: 2px solid #e2e8f0;">
+                <h4 style="margin-bottom: 12px; color: var(--primary);">🎯 Быстрый доступ</h4>
+                <button class="btn btn-outline" style="width:100%; margin:4px 0;" onclick="showSection('formulas')">📝 Формулы</button>
+                <button class="btn btn-outline" style="width:100%; margin:4px 0;" onclick="showSection('calculator')">🧮 Калькуляторы</button>
+                <button class="btn btn-outline" style="width:100%; margin:4px 0;" onclick="showSection('exam')">✅ Тест</button>
+                <button class="btn btn-success" style="width:100%; margin:4px 0;" onclick="exportProgress()">📥 Экспорт прогресса</button>
+            </div>
+        </aside>
+
+        <!-- Main Content Area -->
+        <main class="content-area">
+            <div class="content-header">
+                <h2 class="content-title" id="sectionTitle">Добро пожаловать!</h2>
+                <div class="content-progress">
+                    <span>Прогресс раздела:</span>
+                    <div class="progress-mini"><div class="progress-mini-fill" id="sectionProgress"></div></div>
+                    <span id="sectionProgressText">0%</span>
+                </div>
+            </div>
+            
+            <div id="contentContainer">
+                <!-- Content will be loaded here -->
+            </div>
+        </main>
+    </div>
+
+</div>
+
+<script>
+// ==================== COURSE DATA ====================
+const courseData = {
+    totalHours: 32,
+    modules: [
+        {
+            id: 'intro', title: 'Модуль 1: Введение (4ч)', hours: 4, lessons: [
+                { id: '1.1', title: 'Введение в численные методы', hours: 2, type: 'theory', content: 'intro-1' },
+                { id: '1.2', title: 'Погрешности: теория и практика', hours: 2, type: 'practice', content: 'errors-practice' }
+            ]
+        },
+        {
+            id: 'equations', title: 'Модуль 2: Уравнения (8ч)', hours: 8, lessons: [
+                { id: '2.1', title: 'Отделение корней. Графический метод', hours: 2, type: 'theory', content: 'roots-theory' },
+                { id: '2.2', title: 'Метод половинного деления', hours: 2, type: 'practice', content: 'bisection' },
+                { id: '2.3', title: 'Метод итераций', hours: 2, type: 'theory', content: 'iteration' },
+                { id: '2.4', title: 'Методы хорд и Ньютона', hours: 2, type: 'practice', content: 'newton-chord' }
+            ]
+        },
+        {
+            id: 'systems', title: 'Модуль 3: Системы (8ч)', hours: 8, lessons: [
+                { id: '3.1', title: 'Метод Гаусса-Жордана', hours: 2, type: 'theory', content: 'gauss-jordan' },
+                { id: '3.2', title: 'Практика: Гаусс-Жордан', hours: 2, type: 'practice', content: 'gauss-practice' },
+                { id: '3.3', title: 'Методы итераций и Зейделя', hours: 2, type: 'theory', content: 'iterative-systems' },
+                { id: '3.4', title: 'Практика: СЛАУ', hours: 2, type: 'practice', content: 'systems-practice' }
+            ]
+        },
+        {
+            id: 'interpolation', title: 'Модуль 4: Интерполяция (6ч)', hours: 6, lessons: [
+                { id: '4.1', title: 'Многочлен Лагранжа', hours: 2, type: 'theory', content: 'lagrange' },
+                { id: '4.2', title: 'Формулы Ньютона', hours: 2, type: 'theory', content: 'newton-interp' },
+                { id: '4.3', title: 'Сплайны и практика', hours: 2, type: 'practice', content: 'splines-practice' }
+            ]
+        },
+        {
+            id: 'integration', title: 'Модуль 5: Интегрирование (6ч)', hours: 6, lessons: [
+                { id: '5.1', title: 'Методы прямоугольников и трапеций', hours: 2, type: 'theory', content: 'rect-trap' },
+                { id: '5.2', title: 'Метод парабол (Симпсона)', hours: 2, type: 'theory', content: 'simpson' },
+                { id: '5.3', title: 'Формулы Гаусса + практика', hours: 2, type: 'practice', content: 'gauss-int-practice' }
+            ]
+        }
+    ],
+    sections: {}
+};
+
+// ==================== CONTENT TEMPLATES ====================
+courseData.sections['intro-1'] = `
+    <div class="theory-box">
+        <h4>📖 Что такое численные методы?</h4>
+        <p><strong>Численные методы</strong> — это алгоритмы приближённого решения математических задач с помощью арифметических операций, когда точное аналитическое решение невозможно или нецелесообразно.</p>
+    </div>
+    
+    <div class="grid-2" style="display:grid; grid-template-columns:repeat(auto-fit,minmax(250px,1fr)); gap:15px;">
+        <div class="card">
+            <h4>✅ Когда применяем?</h4>
+            <ul>
+                <li>Нет аналитической формулы</li>
+                <li>Функция задана таблично/графически</li>
+                <li>Требуется решение на компьютере</li>
+                <li>Допустима контролируемая погрешность</li>
+            </ul>
+        </div>
+        <div class="card">
+            <h4>🎯 Примеры из профессии</h4>
+            <ul>
+                <li>🏗️ Расчёт прогиба балки</li>
+                <li>🚗 Анализ данных с датчиков</li>
+                <li>💻 Оптимизация алгоритмов</li>
+                <li>📊 Прогнозирование показателей</li>
+            </ul>
+        </div>
+    </div>
+    
+    <div class="interactive-panel">
+        <h4>🎮 Интерактив: Угадай √2</h4>
+        <p>Попробуйте найти корень из 2. Введите ваше приближение:</p>
+        <div class="input-group">
+            <label>Ваш ответ (√2 ≈ ?):</label>
+            <input type="number" id="sqrtGuess" step="0.000001" placeholder="Например: 1.414">
+            <button class="btn btn-primary" onclick="checkSqrtGuess()">Проверить</button>
+        </div>
+        <div id="sqrtResult" class="result-box"></div>
+    </div>
+    
+    <div class="note-box">
+        <strong>✍️ Запишите в конспект:</strong><br>
+        Численные методы дают приближённое решение с <span class="highlight">контролируемой погрешностью</span>. 
+        Это не недостаток, а профессиональный стандарт в инженерии!
+    </div>
+`;
+
+courseData.sections['errors-practice'] = `
+    <div class="theory-box">
+        <h4>📐 Основные формулы погрешностей</h4>
+        <div class="formula-box">
+            Абсолютная: Δ = |x_точн − x_прибл|<br>
+            Относительная: δ = (Δ / |x_точн|) × 100%<br>
+            При округлении: Δ_окр = 0.5 × 10^(-k), где k — номер последней цифры
+        </div>
+    </div>
+    
+    <div class="interactive-panel">
+        <h4>🧮 Калькулятор погрешностей</h4>
+        <div class="input-group">
+            <label>Точное значение:</label>
+            <input type="number" id="exactVal" step="any" placeholder="Напр: 3.14159">
+        </div>
+        <div class="input-group">
+            <label>Приближённое:</label>
+            <input type="number" id="approxVal" step="any" placeholder="Напр: 3.14">
+        </div>
+        <button class="btn btn-primary" onclick="calcErrors()">Рассчитать</button>
+        <div id="errorResult" class="result-box">
+            <p><strong>Δ =</strong> <span id="resDelta">—</span></p>
+            <p><strong>δ =</strong> <span id="resDeltaRel">—</span></p>
+            <p id="errorAdvice" style="margin-top:10px; font-style:italic;"></p>
+        </div>
+    </div>
+    
+    <div class="task-card">
+        <h4>📋 Практические задачи (1-14)</h4>
+        <p><strong>Задачи 1-5:</strong> Округлите до 3 значащих цифр, найдите Δ и δ</p>
+        <div class="table-container">
+            <table>
+                <tr><th>№</th><th>x₀</th><th>Округлённое</th><th>Δ</th><th>δ</th></tr>
+                <tr><td>1</td><td>1.1426</td><td>1.14</td><td>0.0026</td><td>0.23%</td></tr>
+                <tr><td>2</td><td>0.01015</td><td>0.0102</td><td>0.00005</td><td>0.49%</td></tr>
+                <tr><td>3</td><td>0.1245</td><td>0.125</td><td>0.0005</td><td>0.40%</td></tr>
+                <tr><td>4</td><td>921.55</td><td>922</td><td>0.45</td><td>0.049%</td></tr>
+                <tr><td>5</td><td>0.002462</td><td>0.00246</td><td>0.000002</td><td>0.081%</td></tr>
+            </table>
+        </div>
+        <button class="btn btn-outline" onclick="toggleSolution('sol-errors')">Показать алгоритм</button>
+        <div id="sol-errors" class="task-solution">
+            <p><strong>Алгоритм решения:</strong></p>
+            <ol>
+                <li>Округлить число до 3 значащих цифр</li>
+                <li>Δ = 0.5 × 10^(порядок последней сохранённой цифры)</li>
+                <li>δ = (Δ / |округлённое|) × 100%</li>
+            </ol>
+        </div>
+    </div>
+    
+    <div class="warning-box">
+        <strong>💡 Важно для экзамена:</strong> В задачах на погрешности всегда указывайте единицы измерения и округляйте ответ до разумного числа знаков!
+    </div>
+`;
+
+courseData.sections['roots-theory'] = `
+    <div class="theory-box">
+        <h4>🔍 Отделение корней уравнений</h4>
+        <p><strong>Цель:</strong> Найти интервалы [a, b], в каждом из которых содержится ровно один корень уравнения f(x) = 0.</p>
+    </div>
+    
+    <div class="step-list">
+        <li><strong>Аналитический метод:</strong> Исследовать f(x): область определения, производную, монотонность, знаки на границах</li>
+        <li><strong>Графический метод:</strong> Построить график y = f(x) или представить уравнение в виде f₁(x) = f₂(x) и построить два графика</li>
+        <li><strong>Табличный метод:</strong> Вычислить f(x) в узлах сетки, найти интервалы смены знака</li>
+    </div>
+    
+    <div class="interactive-panel">
+        <h4>🎮 Практикум: Отделить корни</h4>
+        <div class="input-group">
+            <label>Выберите уравнение:</label>
+            <select id="rootEqSelect">
+                <option value="x+2-5^x">x + 2 = 5ˣ</option>
+                <option value="sin-x^2+1">sin(x) = x² − 1</option>
+                <option value="2ln-x-1/x">2ln(x) = 1/x</option>
+                <option value="x^3+x-1">x³ + x − 1 = 0</option>
+                <option value="x^5+2x+5">x⁵ + 2x + 5 = 0</option>
+            </select>
+            <button class="btn btn-primary" onclick="analyzeRoots()">Проанализировать</button>
+        </div>
+        <div id="rootsAnalysis" class="result-box"></div>
+        <canvas id="rootCanvas" width="700" height="300"></canvas>
+    </div>
+    
+    <div class="example-box">
+        <h4>📝 Пример: x³ + x − 1 = 0</h4>
+        <p><strong>1. Область определения:</strong> x ∈ ℝ</p>
+        <p><strong>2. Производная:</strong> f'(x) = 3x² + 1 > 0 → функция возрастает на всей ℝ</p>
+        <p><strong>3. Значения:</strong> f(0) = -1 < 0, f(1) = 1 > 0</p>
+        <p><strong>4. Вывод:</strong> Единственный корень на интервале [0, 1]</p>
+    </div>
+`;
+
+courseData.sections['bisection'] = `
+    <div class="theory-box">
+        <h4>🔍 Метод половинного деления (бисекции)</h4>
+        <p><strong>Условие применимости:</strong> f(x) непрерывна на [a,b] и f(a)·f(b) < 0</p>
+        <div class="formula-box">
+            Алгоритм:<br>
+            1. c = (a + b) / 2<br>
+            2. Если |f(c)| < ε → корень найден: x = c<br>
+            3. Если f(a)·f(c) < 0 → b = c, иначе a = c<br>
+            4. Повторять шаги 1-3<br><br>
+            Оценка погрешности: |xₙ − x*| ≤ (b₀ − a₀) / 2ⁿ⁺¹
+        </div>
+    </div>
+    
+    <div class="interactive-panel">
+        <h4>🎮 Симуляция метода</h4>
+        <div class="input-group">
+            <label>Уравнение:</label>
+            <select id="bisectFunc">
+                <option value="x2-2">x² − 2 = 0 (√2)</option>
+                <option value="x3-x-2">x³ − x − 2 = 0</option>
+                <option value="x3+x-1">x³ + x − 1 = 0</option>
+            </select>
+        </div>
+        <div class="input-group">
+            <label>Интервал [a, b]:</label>
+            <input type="number" id="bisectA" value="1" step="0.1">
+            <input type="number" id="bisectB" value="2" step="0.1">
+        </div>
+        <div class="input-group">
+            <label>Точность ε:</label>
+            <input type="number" id="bisectEps" value="0.001" step="0.001">
+        </div>
+        <div style="margin:15px 0;">
+            <button class="btn btn-success" onclick="runBisectionAuto()">▶️ Запустить</button>
+            <button class="btn btn-primary" onclick="runBisectionStep()">⏭️ Шаг</button>
+            <button class="btn btn-outline" onclick="resetBisection()">🔄 Сброс</button>
+        </div>
+        <div class="table-container">
+            <table id="bisectTable">
+                <thead><tr><th>Итерация</th><th>a</th><th>b</th><th>c</th><th>f(c)</th><th>Погрешность</th></tr></thead>
+                <tbody><tr><td colspan="6" class="text-center">Нажмите "Запустить" или "Шаг"</td></tr></tbody>
+            </table>
+        </div>
+        <canvas id="bisectCanvas" width="700" height="250"></canvas>
+        <div id="bisectResult" class="result-box"></div>
+    </div>
+    
+    <div class="note-box">
+        <strong>✍️ Для экзамена:</strong> Запомните алгоритм из 4 шагов и формулу оценки погрешности. 
+        Метод всегда сходится, но медленно (линейная сходимость).
+    </div>
+`;
+
+courseData.sections['iteration'] = `
+    <div class="theory-box">
+        <h4>🔄 Метод простой итерации</h4>
+        <p><strong>Идея:</strong> Преобразовать f(x)=0 к виду x = φ(x), затем итерационно вычислять xₙ₊₁ = φ(xₙ)</p>
+        <div class="formula-box">
+            Условие сходимости: |φ'(x)| ≤ q < 1 на интервале [a,b]<br><br>
+            Алгоритм:<br>
+            1. Выбрать начальное приближение x₀ ∈ [a,b]<br>
+            2. Вычислить x₁ = φ(x₀), x₂ = φ(x₁), ...<br>
+            3. Остановиться, когда |xₙ₊₁ − xₙ| < ε
+        </div>
+    </div>
+    
+    <div class="example-box">
+        <h4>📝 Пример: x³ + x − 1 = 0</h4>
+        <p><strong>1. Преобразование:</strong> x = 1/(1+x²) = φ(x)</p>
+        <p><strong>2. Проверка сходимости:</strong> φ'(x) = -2x/(1+x²)², |φ'(x)| < 1 на [0,1] ✓</p>
+        <p><strong>3. Итерации (ε=0.001, x₀=0.5):</strong></p>
+        <div class="table-container">
+            <table>
+                <tr><th>n</th><th>xₙ</th><th>φ(xₙ)</th><th>|xₙ₊₁−xₙ|</th></tr>
+                <tr><td>0</td><td>0.5000</td><td>0.8000</td><td>0.3000</td></tr>
+                <tr><td>1</td><td>0.8000</td><td>0.6098</td><td>0.1902</td></tr>
+                <tr><td>2</td><td>0.6098</td><td>0.7297</td><td>0.1199</td></tr>
+                <tr><td>3</td><td>0.7297</td><td>0.6530</td><td>0.0767</td></tr>
+                <tr><td>4</td><td>0.6530</td><td>0.6994</td><td>0.0464</td></tr>
+                <tr><td>5</td><td>0.6994</td><td>0.6713</td><td>0.0281</td></tr>
+                <tr><td>6</td><td>0.6713</td><td>0.6881</td><td>0.0168</td></tr>
+                <tr><td>7</td><td>0.6881</td><td>0.6779</td><td>0.0102</td></tr>
+                <tr><td>8</td><td>0.6779</td><td>0.6841</td><td>0.0062</td></tr>
+                <tr><td>9</td><td>0.6841</td><td>0.6803</td><td>0.0038</td></tr>
+                <tr><td>10</td><td>0.6803</td><td>0.6826</td><td>0.0023</td></tr>
+                <tr><td>11</td><td>0.6826</td><td>0.6812</td><td>0.0014</td></tr>
+                <tr><td>12</td><td>0.6812</td><td>0.6821</td><td>0.0009 ✓</td></tr>
+            </table>
+        </div>
+        <p><strong>Ответ:</strong> x ≈ 0.682 (с точностью 0.001)</p>
+    </div>
+    
+    <div class="warning-box">
+        <strong>⚠️ Частая ошибка:</strong> Не любое преобразование к x=φ(x) даёт сходящийся процесс! 
+        Всегда проверяйте условие |φ'(x)| < 1.
+    </div>
+`;
+
+courseData.sections['newton-chord'] = `
+    <div class="grid-2" style="display:grid; grid-template-columns:repeat(auto-fit,minmax(300px,1fr)); gap:15px;">
+        <div class="card">
+            <h4>📐 Метод хорд</h4>
+            <div class="formula-box">
+                xₙ₊₁ = xₙ − f(xₙ)·(xₙ−a)/(f(xₙ)−f(a))
+            </div>
+            <p>Заменяет кривую хордой. Сходимость линейная. Не требует производной.</p>
+        </div>
+        <div class="card">
+            <h4>📈 Метод Ньютона (касательных)</h4>
+            <div class="formula-box">
+                xₙ₊₁ = xₙ − f(xₙ)/f'(xₙ)
+            </div>
+            <p>Заменяет кривую касательной. Сходимость квадратичная. Требует f'(x).</p>
+        </div>
+    </div>
+    
+    <div class="interactive-panel">
+        <h4>🎮 Сравнение методов</h4>
+        <p>Решим x³ − x − 2 = 0 на [1, 2], ε = 0.0001</p>
+        <button class="btn btn-success" onclick="compareMethods()">Запустить сравнение</button>
+        <div class="table-container">
+            <table id="compareTable">
+                <thead>
+                    <tr>
+                        <th>Итерация</th>
+                        <th>Бисекция: x</th>
+                        <th>Хорды: x</th>
+                        <th>Ньютон: x</th>
+                    </tr>
+                </thead>
+                <tbody></tbody>
+            </table>
+        </div>
+        <canvas id="compareCanvas" width="700" height="250"></canvas>
+        <div id="compareResult" class="result-box"></div>
+    </div>
+    
+    <div class="note-box">
+        <strong>💡 Выбор метода для экзамена:</strong><br>
+        • Бисекция — если нужна гарантия сходимости<br>
+        • Ньютон — если есть производная и хорошее начальное приближение (быстрее!)<br>
+        • Хорды — компромисс: не нужна производная, сходится быстрее бисекции
+    </div>
+`;
+
+courseData.sections['gauss-jordan'] = `
+    <div class="theory-box">
+        <h4>🔧 Метод Гаусса-Жордана</h4>
+        <p><strong>Цель:</strong> Привести расширенную матрицу [A|B] к виду [E|X], где E — единичная матрица, X — решение.</p>
+    </div>
+    
+    <div class="step-list">
+        <li><strong>Шаг 1:</strong> Составить расширенную матрицу [A|B]</li>
+        <li><strong>Шаг 2 (прямой ход):</strong> Методом исключения получить верхнюю треугольную матрицу</li>
+        <li><strong>Шаг 3 (обратный ход):</strong> Получить единичную матрицу слева, справа будет решение</li>
+        <li><strong>Шаг 4:</strong> Проверка: подставить решение в исходную систему</li>
+    </div>
+    
+    <div class="example-box">
+        <h4>📝 Пример: Система 3×3</h4>
+        <div class="formula-box">
+            8x + y + z = 26<br>
+            x + 5y − z = 7<br>
+            x − y + 5z = 7
+        </div>
+        <p><strong>Расширенная матрица:</strong></p>
+        <div class="formula-box">
+            [ 8  1  1 | 26 ]<br>
+            [ 1  5 -1 |  7 ]<br>
+            [ 1 -1  5 |  7 ]
+        </div>
+        <p><strong>После приведения к единичному виду:</strong></p>
+        <div class="formula-box">
+            [ 1  0  0 | 3 ]<br>
+            [ 0  1  0 | 2 ]<br>
+            [ 0  0  1 | 1 ]
+        </div>
+        <p><strong>Ответ:</strong> x = 3, y = 2, z = 1</p>
+    </div>
+    
+    <div class="warning-box">
+        <strong>⚠️ Важно:</strong> Если в процессе получается строка [0 0 0 | c], где c ≠ 0 — система несовместна. 
+        Если [0 0 0 | 0] — система имеет бесконечно много решений.
+    </div>
+`;
+
+courseData.sections['gauss-practice'] = `
+    <div class="interactive-panel">
+        <h4>🔧 Практикум: Решение СЛАУ методом Гаусса-Жордана</h4>
+        <p>Введите коэффициенты системы 3×3: <strong>ax + by + cz = d</strong></p>
+        
+        <div class="grid-3" style="display:grid; grid-template-columns:repeat(3,1fr); gap:10px;">
+            <div>
+                <label>Ур.1:</label><br>
+                <input type="number" id="g1a" value="8" placeholder="a"> x + 
+                <input type="number" id="g1b" value="1" placeholder="b"> y + 
+                <input type="number" id="g1c" value="1" placeholder="c"> z = 
+                <input type="number" id="g1d" value="26" placeholder="d" style="width:70px;">
+            </div>
+            <div>
+                <label>Ур.2:</label><br>
+                <input type="number" id="g2a" value="1"> x + 
+                <input type="number" id="g2b" value="5"> y + 
+                <input type="number" id="g2c" value="-1"> z = 
+                <input type="number" id="g2d" value="7" style="width:70px;">
+            </div>
+            <div>
+                <label>Ур.3:</label><br>
+                <input type="number" id="g3a" value="1"> x + 
+                <input type="number" id="g3b" value="-1"> y + 
+                <input type="number" id="g3c" value="5"> z = 
+                <input type="number" id="g3d" value="7" style="width:70px;">
+            </div>
+        </div>
+        
+        <button class="btn btn-primary" style="margin:15px 0;" onclick="solveGaussJordanInteractive()">Решить систему</button>
+        
+        <div class="table-container">
+            <table id="gaussSteps">
+                <thead><tr><th>Шаг</th><th>Матрица</th><th>Действие</th></tr></thead>
+                <tbody></tbody>
+            </table>
+        </div>
+        
+        <div id="gaussResult" class="result-box">
+            <p><strong>Решение:</strong> <span id="gaussSolution">—</span></p>
+            <p><strong>Проверка:</strong> <span id="gaussCheck">—</span></p>
+        </div>
+    </div>
+    
+    <div class="task-card">
+        <h4>📋 Задачи для самостоятельного решения</h4>
+        <p><strong>№23:</strong> Решить методом Гаусса-Жордана (см. пример выше)</p>
+        <p><strong>№24:</strong> Решить по формулам Крамера:</p>
+        <div class="formula-box">
+            11x + 3y − z = 15<br>
+            2x + 5y − 5z = −11<br>
+            x + y + z = 1
+        </div>
+        <p><strong>№25:</strong> Решить через обратную матрицу</p>
+        <p><strong>№26:</strong> Исследовать систему на совместность</p>
+        <button class="btn btn-outline" onclick="toggleSolution('sol-systems')">Показать решения</button>
+        <div id="sol-systems" class="task-solution">
+            <p><strong>Ответы:</strong></p>
+            <ul>
+                <li>№23: x=3, y=2, z=1</li>
+                <li>№24: x=1, y=2, z=−2 (Δ=92, Δₓ=92, Δᵧ=184, Δ₂=−184)</li>
+                <li>№25: x=−1, y=0, z=1</li>
+                <li>№26: Система совместна, имеет единственное решение</li>
+            </ul>
+        </div>
+    </div>
+`;
+
+courseData.sections['iterative-systems'] = `
+    <div class="theory-box">
+        <h4>🔄 Итерационные методы для СЛАУ</h4>
+        <p><strong>Идея:</strong> Преобразовать AX = B к виду X = CX + D, затем итерационно вычислять приближения.</p>
+    </div>
+    
+    <div class="grid-2" style="display:grid; grid-template-columns:repeat(auto-fit,minmax(300px,1fr)); gap:15px;">
+        <div class="card">
+            <h4>Метод простой итерации</h4>
+            <div class="formula-box">
+                X⁽ᵏ⁺¹⁾ = CX⁽ᵏ⁾ + D<br><br>
+                Условие: ||C|| < 1
+            </div>
+            <p>Использует только значения с предыдущей итерации.</p>
+        </div>
+        <div class="card">
+            <h4>Метод Зейделя</h4>
+            <div class="formula-box">
+                x₁⁽ᵏ⁺¹⁾ = (b₁−a₁₂x₂⁽ᵏ⁾−a₁₃x₃⁽ᵏ⁾)/a₁₁<br>
+                x₂⁽ᵏ⁺¹⁾ = (b₂−a₂₁x₁⁽ᵏ⁺¹⁾−a₂₃x₃⁽ᵏ⁾)/a₂₂ ← новое x₁!<br>
+                x₃⁽ᵏ⁺¹⁾ = (b₃−a₃₁x₁⁽ᵏ⁺¹⁾−a₃₂x₂⁽ᵏ⁺¹⁾)/a₃₃
+            </div>
+            <p>Использует уже вычисленные значения текущей итерации. Сходится быстрее.</p>
+        </div>
+    </div>
+    
+    <div class="example-box">
+        <h4>📝 Пример: Метод Зейделя</h4>
+        <p><strong>Система:</strong></p>
+        <div class="formula-box">
+            10x + y + z = 12<br>
+            x + 10y + z = 12<br>
+            x + y + 10z = 12
+        </div>
+        <p><strong>Преобразование:</strong></p>
+        <div class="formula-box">
+            x = (12 − y − z)/10<br>
+            y = (12 − x − z)/10<br>
+            z = (12 − x − y)/10
+        </div>
+        <p><strong>Итерации (ε=0.001, начальное: [0,0,0]):</strong></p>
+        <div class="table-container">
+            <table>
+                <tr><th>k</th><th>x⁽ᵏ⁾</th><th>y⁽ᵏ⁾</th><th>z⁽ᵏ⁾</th><th>max|Δ|</th></tr>
+                <tr><td>0</td><td>0.000</td><td>0.000</td><td>0.000</td><td>—</td></tr>
+                <tr><td>1</td><td>1.200</td><td>1.080</td><td>0.972</td><td>1.200</td></tr>
+                <tr><td>2</td><td>0.995</td><td>0.993</td><td>1.001</td><td>0.205</td></tr>
+                <tr><td>3</td><td>1.001</td><td>1.000</td><td>1.000</td><td>0.006</td></tr>
+                <tr><td>4</td><td>1.000</td><td>1.000</td><td>1.000</td><td>0.001 ✓</td></tr>
+            </table>
+        </div>
+        <p><strong>Ответ:</strong> x = y = z = 1.000</p>
+    </div>
+    
+    <div class="note-box">
+        <strong>✍️ Для экзамена:</strong> Запомните главное отличие Зейделя от простой итерации — 
+        использование <span class="highlight">уже вычисленных значений</span> на текущей итерации. 
+        Это ускоряет сходимость!
+    </div>
+`;
+
+courseData.sections['systems-practice'] = `
+    <div class="interactive-panel">
+        <h4>🔧 Практикум: Сравнение методов для СЛАУ</h4>
+        <p>Решим одну систему тремя методами и сравним скорость сходимости.</p>
+        
+        <div class="input-group">
+            <label>Выберите систему:</label>
+            <select id="sysSelect">
+                <option value="diag">Диагональное преобладание (быстро)</option>
+                <option value="weak">Слабая диагональ (медленно)</option>
+                <option value="custom">Своя система</option>
+            </select>
+        </div>
+        
+        <button class="btn btn-success" onclick="runSystemComparison()">Запустить сравнение</button>
+        
+        <div class="table-container">
+            <table id="sysCompare">
+                <thead>
+                    <tr>
+                        <th>Итерация</th>
+                        <th>Гаусс (точное)</th>
+                        <th>Простая итерация</th>
+                        <th>Зейдель</th>
+                    </tr>
+                </thead>
+                <tbody></tbody>
+            </table>
+        </div>
+        
+        <canvas id="sysCanvas" width="700" height="250"></canvas>
+        
+        <div id="sysResult" class="result-box">
+            <p><strong>Вывод:</strong> <span id="sysConclusion">—</span></p>
+        </div>
+    </div>
+    
+    <div class="warning-box">
+        <strong>💡 Когда какой метод?</strong><br>
+        • <strong>Гаусс/Жордан:</strong> малые системы (n ≤ 100), нужно точное решение<br>
+        • <strong>Простая итерация:</strong> большие разреженные системы, есть условие сходимости<br>
+        • <strong>Зейдель:</strong> то же, что простая итерация, но сходится в 1.5-2 раза быстрее
+    </div>
+`;
+
+courseData.sections['lagrange'] = `
+    <div class="theory-box">
+        <h4>📐 Интерполяционный многочлен Лагранжа</h4>
+        <p><strong>Задача:</strong> По значениям функции в узлах (xᵢ, yᵢ) построить полином, проходящий через все точки.</p>
+        <div class="formula-box">
+            Lₙ(x) = Σᵢ₌₀ⁿ yᵢ · lᵢ(x), где <br>
+            lᵢ(x) = Πⱼ₌₀,ⱼ≠ᵢⁿ (x − xⱼ) / (xᵢ − xⱼ)
+        </div>
+    </div>
+    
+    <div class="step-list">
+        <li><strong>Шаг 1:</strong> Записать узлы интерполяции (x₀,y₀), (x₁,y₁), ..., (xₙ,yₙ)</li>
+        <li><strong>Шаг 2:</strong> Для каждого i вычислить базисный полином lᵢ(x)</li>
+        <li><strong>Шаг 3:</strong> Сложить: Lₙ(x) = Σ yᵢ·lᵢ(x)</li>
+        <li><strong>Шаг 4:</strong> Для вычисления значения подставить нужное x в Lₙ(x)</li>
+    </div>
+    
+    <div class="example-box">
+        <h4>📝 Пример: 3 узла</h4>
+        <p><strong>Дано:</strong> (0,1), (1,3), (2,2)</p>
+        <p><strong>Базисные полиномы:</strong></p>
+        <div class="formula-box">
+            l₀(x) = (x−1)(x−2) / ((0−1)(0−2)) = (x²−3x+2)/2<br>
+            l₁(x) = (x−0)(x−2) / ((1−0)(1−2)) = −(x²−2x)<br>
+            l₂(x) = (x−0)(x−1) / ((2−0)(2−1)) = (x²−x)/2
+        </div>
+        <p><strong>Многочлен Лагранжа:</strong></p>
+        <div class="formula-box">
+            L₂(x) = 1·l₀(x) + 3·l₁(x) + 2·l₂(x) =<br>
+            = ½(x²−3x+2) − 3(x²−2x) + (x²−x) =<br>
+            = −1.5x² + 3.5x + 1
+        </div>
+        <p><strong>Проверка:</strong> L₂(0)=1 ✓, L₂(1)=3 ✓, L₂(2)=2 ✓</p>
+    </div>
+    
+    <div class="note-box">
+        <strong>✍️ Преимущества и недостатки:</strong><br>
+        ✅ Простая явная формула, не требует решения СЛАУ<br>
+        ❌ При добавлении нового узла нужно пересчитывать ВСЁ заново
+    </div>
+`;
+
+courseData.sections['newton-interp'] = `
+    <div class="theory-box">
+        <h4>📊 Интерполяционные формулы Ньютона</h4>
+        <p><strong>Для равноотстоящих узлов:</strong> xᵢ = x₀ + i·h</p>
+    </div>
+    
+    <div class="grid-2" style="display:grid; grid-template-columns:repeat(auto-fit,minmax(300px,1fr)); gap:15px;">
+        <div class="card">
+            <h4>Первая формула (для начала таблицы)</h4>
+            <div class="formula-box">
+                Pₙ(x) = y₀ + q·Δy₀ + q(q−1)/2!·Δ²y₀ + ... +<br>
+                + q(q−1)...(q−n+1)/n!·Δⁿy₀,<br>
+                где q = (x − x₀)/h
+            </div>
+        </div>
+        <div class="card">
+            <h4>Вторая формула (для конца таблицы)</h4>
+            <div class="formula-box">
+                Pₙ(x) = yₙ + q·∇yₙ + q(q+1)/2!·∇²yₙ + ...<br>
+                где q = (x − xₙ)/h, ∇ — конечные разности назад
+            </div>
+        </div>
+    </div>
+    
+    <div class="example-box">
+        <h4>📝 Пример: Первая формула Ньютона</h4>
+        <p><strong>Таблица:</strong></p>
+        <div class="table-container">
+            <table>
+                <tr><th>x</th><td>0</td><td>1</td><td>2</td><td>3</td></tr>
+                <tr><th>y</th><td>1</td><td>3</td><td>2</td><td>5</td></tr>
+            </table>
+        </div>
+        <p><strong>Конечные разности:</strong></p>
+        <div class="formula-box">
+            Δy:  2,  −1,  3<br>
+            Δ²y: −3,   4<br>
+            Δ³y:  7
+        </div>
+        <p><strong>Многочлен (для x=1.5, h=1, q=1.5):</strong></p>
+        <div class="formula-box">
+            P₃(1.5) = 1 + 1.5·2 + 1.5·0.5/2·(−3) + 1.5·0.5·(−0.5)/6·7 =<br>
+            = 1 + 3 − 1.125 − 0.4375 = 2.4375
+        </div>
+    </div>
+    
+    <div class="warning-box">
+        <strong>💡 Преимущество Ньютона перед Лагранжем:</strong><br>
+        При добавлении нового узла нужно вычислить только ОДНО новое слагаемое, 
+        а не пересчитывать весь многочлен!
+    </div>
+`;
+
+courseData.sections['splines-practice'] = `
+    <div class="theory-box">
+        <h4>🌊 Интерполирование сплайнами</h4>
+        <p><strong>Идея:</strong> На каждом отрезке [xᵢ, xᵢ₊₁] строится кубический полином, 
+        причём в узлах обеспечивается непрерывность функции, первой и второй производных.</p>
+    </div>
+    
+    <div class="step-list">
+        <li><strong>Шаг 1:</strong> Для каждого отрезка записать Sᵢ(x) = aᵢ + bᵢ(x−xᵢ) + cᵢ(x−xᵢ)² + dᵢ(x−xᵢ)³</li>
+        <li><strong>Шаг 2:</strong> Записать условия: Sᵢ(xᵢ)=yᵢ, Sᵢ(xᵢ₊₁)=yᵢ₊₁</li>
+        <li><strong>Шаг 3:</strong> Добавить условия гладкости: Sᵢ'(xᵢ₊₁)=Sᵢ₊₁'(xᵢ₊₁), Sᵢ''(xᵢ₊₁)=Sᵢ₊₁''(xᵢ₊₁)</li>
+        <li><strong>Шаг 4:</strong> Добавить граничные условия (естественные: S''(x₀)=S''(xₙ)=0)</li>
+        <li><strong>Шаг 5:</strong> Решить полученную СЛАУ для коэффициентов</li>
+    </div>
+    
+    <div class="interactive-panel">
+        <h4>🎮 Визуализация: Полином Лагранжа vs Сплайн</h4>
+        <p>Узлы: (0,1), (1,3), (2,2), (3,5), (4,4)</p>
+        <canvas id="splineCanvas" width="700" height="300"></canvas>
+        <div style="display:flex; gap:10px; margin-top:10px;">
+            <button class="btn btn-primary" onclick="drawLagrange()">Показать Лагранжа</button>
+            <button class="btn btn-success" onclick="drawSpline()">Показать сплайн</button>
+            <button class="btn btn-outline" onclick="drawBoth()">Сравнить</button>
+        </div>
+        <div id="splineNote" class="result-box">
+            <p><strong>Наблюдение:</strong> При большом числе узлов полином Лагранжа может сильно колебаться 
+            (явление Рунге), а сплайн даёт гладкую кривую без осцилляций.</p>
+        </div>
+    </div>
+    
+    <div class="note-box">
+        <strong>✍️ Для экзамена:</strong> Запомните главное преимущество сплайнов — 
+        <span class="highlight">отсутствие осцилляций</span> при интерполяции большого числа узлов. 
+        Это критично в компьютерной графике и CAD-системах!
+    </div>
+`;
+
+courseData.sections['rect-trap'] = `
+    <div class="theory-box">
+        <h4>📐 Методы Ньютона-Котеса: прямоугольники и трапеции</h4>
+        <p><strong>Задача:</strong> Вычислить определённый интеграл ∫[a,b] f(x)dx численно.</p>
+    </div>
+    
+    <div class="grid-2" style="display:grid; grid-template-columns:repeat(auto-fit,minmax(300px,1fr)); gap:15px;">
+        <div class="card">
+            <h4>Метод прямоугольников</h4>
+            <div class="formula-box">
+                Средние прямоугольники (наиболее точный):<br>
+                ∫f(x)dx ≈ h · Σᵢ₌₁ⁿ f((xᵢ₋₁+xᵢ)/2)<br><br>
+                Погрешность: ~ h²
+            </div>
+        </div>
+        <div class="card">
+            <h4>Метод трапеций</h4>
+            <div class="formula-box">
+                ∫f(x)dx ≈ h · [f(x₀)/2 + f(x₁) + ... + f(xₙ₋₁) + f(xₙ)/2]<br><br>
+                Погрешность: −(b−a)·h²/12 · f''(ξ)
+            </div>
+        </div>
+    </div>
+    
+    <div class="interactive-panel">
+        <h4>🎮 Визуализация методов</h4>
+        <div class="input-group">
+            <label>Функция:</label>
+            <select id="intFunc">
+                <option value="x2">y = x²</option>
+                <option value="sin">y = sin(x)</option>
+                <option value="exp">y = eˣ</option>
+            </select>
+            <label>От:</label><input type="number" id="intA" value="0" step="0.1">
+            <label>До:</label><input type="number" id="intB" value="2" step="0.1">
+            <label>n:</label><input type="number" id="intN" value="10" min="1" max="50">
+        </div>
+        <div style="margin:10px 0;">
+            <button class="btn btn-primary" onclick="drawRectangles()">Прямоугольники</button>
+            <button class="btn btn-success" onclick="drawTrapezoids()">Трапеции</button>
+        </div>
+        <canvas id="intCanvas" width="700" height="300"></canvas>
+        <div id="intResult" class="result-box">
+            <p><strong>Приближённое значение:</strong> <span id="intApprox">—</span></p>
+            <p><strong>Точное значение:</strong> <span id="intExact">—</span></p>
+            <p><strong>Погрешность:</strong> <span id="intError">—</span></p>
+        </div>
+    </div>
+    
+    <div class="example-box">
+        <h4>📝 Пример: ∫₀² x² dx, n=4</h4>
+        <p><strong>Дано:</strong> f(x)=x², a=0, b=2, n=4 → h=0.5</p>
+        <p><strong>Метод трапеций:</strong></p>
+        <div class="formula-box">
+            S ≈ 0.5·[0/2 + 0.25 + 1 + 2.25 + 4/2] = 0.5·5.5 = 2.75<br>
+            Точное: ∫₀² x² dx = [x³/3]₀² = 8/3 ≈ 2.6667<br>
+            Погрешность: |2.75 − 2.6667| ≈ 0.0833 (3.1%)
+        </div>
+    </div>
+`;
+
+courseData.sections['simpson'] = `
+    <div class="theory-box">
+        <h4>🎯 Метод парабол (Симпсона)</h4>
+        <p><strong>Идея:</strong> Заменить функцию на каждом парном отрезке параболой, проходящей через три точки.</p>
+        <div class="formula-box">
+            ∫[a,b] f(x)dx ≈ h/3 · [f₀ + 4f₁ + 2f₂ + 4f₃ + 2f₄ + ... + 4fₙ₋₁ + fₙ]<br><br>
+            <strong>Условие:</strong> n — чётное число интервалов!<br>
+            Погрешность: ~ h⁴ (значительно точнее трапеций)
+        </div>
+    </div>
+    
+    <div class="example-box">
+        <h4>📝 Пример: ∫₀² x² dx, n=4 (Симпсон)</h4>
+        <p><strong>Узлы:</strong> x₀=0, x₁=0.5, x₂=1, x₃=1.5, x₄=2</p>
+        <p><strong>Значения:</strong> f₀=0, f₁=0.25, f₂=1, f₃=2.25, f₄=4</p>
+        <div class="formula-box">
+            S ≈ 0.5/3 · [0 + 4·0.25 + 2·1 + 4·2.25 + 4] =<br>
+            = 0.1667 · [0 + 1 + 2 + 9 + 4] = 0.1667 · 16 = 2.6667
+        </div>
+        <p><strong>Точное значение:</strong> 8/3 ≈ 2.6667</p>
+        <p><strong>Погрешность:</strong> ~ 0 (для квадратичной функции Симпсон даёт точный результат!)</p>
+    </div>
+    
+    <div class="interactive-panel">
+        <h4>🎮 Сравнение точности методов</h4>
+        <p>Вычислим ∫₀¹ eˣ dx (точное: e−1 ≈ 1.71828)</p>
+        <div class="table-container">
+            <table id="intCompare">
+                <thead>
+                    <tr><th>n</th><th>Прямоугольники</th><th>Трапеции</th><th>Симпсон</th><th>Погрешность Симпсона</th></tr>
+                </thead>
+                <tbody></tbody>
+            </table>
+        </div>
+        <canvas id="intCompareCanvas" width="700" height="250"></canvas>
+        <div id="intCompareResult" class="result-box">
+            <p><strong>Вывод:</strong> Метод Симпсона достигает высокой точности при меньшем n, 
+            что экономит вычислительные ресурсы.</p>
+        </div>
+    </div>
+    
+    <div class="warning-box">
+        <strong>⚠️ Важно:</strong> Метод Симпсона требует чётного числа интервалов! 
+        Если n нечётное — либо добавьте один интервал, либо используйте комбинированную формулу.
+    </div>
+`;
+
+courseData.sections['gauss-int-practice'] = `
+    <div class="theory-box">
+        <h4>🎯 Формулы Гаусса для интегрирования</h4>
+        <p><strong>Идея:</strong> Выбрать узлы и веса так, чтобы формула была точна для полиномов максимально возможной степени.</p>
+        <div class="formula-box">
+            ∫[-1,1] f(x)dx ≈ Σᵢ₌₁ⁿ Aᵢ · f(xᵢ)<br><br>
+            Для n узлов формула точна для полиномов степени до 2n−1
+        </div>
+    </div>
+    
+    <div class="example-box">
+        <h4>📝 Пример: Гаусс с 2 узлами</h4>
+        <p><strong>Узлы и веса для [-1,1]:</strong></p>
+        <div class="table-container">
+            <table>
+                <tr><th>i</th><th>xᵢ</th><th>Aᵢ</th></tr>
+                <tr><td>1</td><td>−1/√3 ≈ −0.577</td><td>1</td></tr>
+                <tr><td>2</td><td>1/√3 ≈ 0.577</td><td>1</td></tr>
+            </table>
+        </div>
+        <p><strong>Вычислим ∫₀² x² dx:</strong></p>
+        <p>1) Преобразуем к [-1,1]: x = 1 + t, dx = dt, t ∈ [-1,1]</p>
+        <p>2) f(x) = x² = (1+t)² = 1 + 2t + t²</p>
+        <div class="formula-box">
+            S ≈ 1·f(1−0.577) + 1·f(1+0.577) =<br>
+            = (0.423)² + (1.577)² = 0.179 + 2.487 = 2.666
+        </div>
+        <p><strong>Точное:</strong> 8/3 ≈ 2.6667, погрешность ~ 0.0007</p>
+    </div>
+    
+    <div class="interactive-panel">
+        <h4>🔧 Практикум: Выбор метода интегрирования</h4>
+        <p>Для каждой ситуации выберите оптимальный метод:</p>
+        
+        <div class="task-card">
+            <h4>Ситуация 1: Функция задана таблично (равноотстоящие узлы)</h4>
+            <div class="input-group">
+                <label>Ваш выбор:</label>
+                <select id="sit1">
+                    <option value="">-- Выберите --</option>
+                    <option value="rect">Прямоугольники</option>
+                    <option value="trap">Трапеции</option>
+                    <option value="simp">Симпсон</option>
+                    <option value="gauss">Гаусс</option>
+                </select>
+                <button class="btn btn-primary" onclick="checkSit(1,'trap')">Проверить</button>
+            </div>
+            <div id="sit1Result" class="result-box"></div>
+        </div>
+        
+        <div class="task-card">
+            <h4>Ситуация 2: Нужна высокая точность, мало вычислений функции</h4>
+            <div class="input-group">
+                <label>Ваш выбор:</label>
+                <select id="sit2">
+                    <option value="">-- Выберите --</option>
+                    <option value="rect">Прямоугольники</option>
+                    <option value="trap">Трапеции</option>
+                    <option value="simp">Симпсон</option>
+                    <option value="gauss">Гаусс</option>
+                </select>
+                <button class="btn btn-primary" onclick="checkSit(2,'gauss')">Проверить</button>
+            </div>
+            <div id="sit2Result" class="result-box"></div>
+        </div>
+        
+        <div class="task-card">
+            <h4>Ситуация 3: Функция имеет особенности (разрывы, пики)</h4>
+            <div class="input-group">
+                <label>Ваш выбор:</label>
+                <select id="sit3">
+                    <option value="">-- Выберите --</option>
+                    <option value="rect">Прямоугольники</option>
+                    <option value="trap">Трапеции</option>
+                    <option value="simp">Симпсон</option>
+                    <option value="adapt">Адаптивные методы</option>
+                </select>
+                <button class="btn btn-primary" onclick="checkSit(3,'adapt')">Проверить</button>
+            </div>
+            <div id="sit3Result" class="result-box"></div>
+        </div>
+    </div>
+    
+    <div class="note-box">
+        <strong>✍️ Шпаргалка по выбору метода:</strong><br>
+        • Табличные данные → Трапеции или Симпсон (если чётное n)<br>
+        • Высокая точность, мало вычислений → Гаусс (2-4 узла)<br>
+        • Функция с особенностями → Адаптивные методы или разбиение интервала
+    </div>
+`;
+
+// ==================== QUIZ DATA ====================
+const quizData = [
+    { q: "Абсолютная погрешность вычисляется как:", options: ["Δ = |точное − приближённое|", "Δ = (точное − приближённое)/точное", "Δ = точное × приближённое"], correct: 0 },
+    { q: "Условие применимости метода половинного деления:", options: ["f(a)·f(b) > 0", "f(a)·f(b) < 0", "f(a) = f(b)"], correct: 1 },
+    { q: "Метод Ньютона требует вычисления:", options: ["Только f(x)", "f(x) и f'(x)", "Только f'(x)"], correct: 1 },
+    { q: "В методе Зейделя используются:", options: ["Только старые значения", "Только новые значения", "Уже вычисленные новые значения"], correct: 2 },
+    { q: "Формула трапеций для интегрирования:", options: ["h·Σf(xᵢ)", "h·[f₀/2+f₁+...+fₙ/2]", "h/3·[f₀+4f₁+2f₂+...+fₙ]"], correct: 1 },
+    { q: "Метод Симпсона требует:", options: ["Любое n", "n чётное", "n нечётное"], correct: 1 },
+    { q: "Погрешность метода трапеций имеет порядок:", options: ["O(h)", "O(h²)", "O(h⁴)"], correct: 1 },
+    { q: "Интерполяционный многочлен Лагранжа:", options: ["Требует решения СЛАУ", "Имеет явную формулу", "Только для равноотстоящих узлов"], correct: 1 },
+    { q: "Метод Гаусса-Жордана приводит матрицу к виду:", options: ["Треугольному", "Диагональному", "Единичному"], correct: 2 },
+    { q: "Относительная погрешность выражается в:", options: ["Абсолютных единицах", "Процентах", "Радианах"], correct: 1 }
+];
+
+// ==================== STATE MANAGEMENT ====================
+let state = {
+    currentModule: null,
+    currentLesson: null,
+    completedLessons: [],
+    quizScore: 0,
+    quizCompleted: false
+};
+
+// ==================== INITIALIZATION ====================
+document.addEventListener('DOMContentLoaded', () => {
+    loadState();
+    renderSidebar();
+    showWelcome();
+    updateProgress();
+});
+
+function loadState() {
+    const saved = localStorage.getItem('numericalMethodsCourse');
+    if(saved) {
+        state = {...state, ...JSON.parse(saved)};
+    }
+}
+
+function saveState() {
+    localStorage.setItem('numericalMethodsCourse', JSON.stringify(state));
+    updateProgress();
+}
+
+function renderSidebar() {
+    const list = document.getElementById('moduleList');
+    list.innerHTML = '';
+    
+    courseData.modules.forEach(module => {
+        const moduleEl = document.createElement('li');
+        moduleEl.className = 'module-item';
+        moduleEl.innerHTML = `<span>📦</span> ${module.title} <span class="module-badge">${module.hours}ч</span>`;
+        moduleEl.onclick = () => expandModule(module.id);
+        list.appendChild(moduleEl);
+        
+        // Lessons
+        const lessonsEl = document.createElement('ul');
+        lessonsEl.style.listStyle = 'none';
+        lessonsEl.style.paddingLeft = '20px';
+        lessonsEl.style.display = 'none';
+        lessonsEl.id = `lessons-${module.id}`;
+        
+        module.lessons.forEach(lesson => {
+            const lessonEl = document.createElement('li');
+            lessonEl.className = `module-item ${state.completedLessons.includes(lesson.id) ? 'completed' : ''}`;
+            lessonEl.innerHTML = `<span>${lesson.type === 'theory' ? '📖' : '🔧'}</span> ${lesson.title} <span class="module-badge">${lesson.hours}ч</span>`;
+            lessonEl.onclick = (e) => { e.stopPropagation(); loadLesson(lesson); };
+            lessonsEl.appendChild(lessonEl);
+        });
+        
+        list.appendChild(lessonsEl);
+    });
+}
+
+function expandModule(moduleId) {
+    const lessons = document.getElementById(`lessons-${moduleId}`);
+    lessons.style.display = lessons.style.display === 'none' ? 'block' : 'none';
+}
+
+function loadLesson(lesson) {
+    state.currentLesson = lesson;
+    document.getElementById('sectionTitle').textContent = `${lesson.title} (${lesson.hours}ч)`;
+    
+    const content = courseData.sections[lesson.content];
+    document.getElementById('contentContainer').innerHTML = content;
+    
+    // Update active states
+    document.querySelectorAll('.module-item').forEach(el => el.classList.remove('active'));
+    event?.target?.classList.add('active');
+    
+    // Initialize canvas if needed
+    if(lesson.content.includes('bisection') || lesson.content.includes('roots')) {
+        setTimeout(initCanvases, 100);
+    }
+    
+    // Mark as viewed
+    if(!state.completedLessons.includes(lesson.id)) {
+        state.completedLessons.push(lesson.id);
+        saveState();
+        renderSidebar();
+    }
+    
+    // Update section progress
+    const module = courseData.modules.find(m => m.lessons.some(l => l.id === lesson.id));
+    if(module) {
+        const completed = module.lessons.filter(l => state.completedLessons.includes(l.id)).length;
+        const percent = Math.round(completed / module.lessons.length * 100);
+        document.getElementById('sectionProgress').style.width = percent + '%';
+        document.getElementById('sectionProgressText').textContent = percent + '%';
+    }
+}
+
+function showWelcome() {
+    document.getElementById('sectionTitle').textContent = 'Добро пожаловать на курс!';
+    document.getElementById('contentContainer').innerHTML = `
+        <div class="card" style="text-align:center; padding:30px;">
+            <h3 style="color:var(--primary); margin-bottom:20px;">🎓 Численные методы: Интерактивный курс</h3>
+            <p style="font-size:1.1rem; margin-bottom:25px;">
+                Этот курс поможет вам освоить численные методы для решения инженерных задач. 
+                Объём: <strong>32 академических часа</strong>, 16 занятий.
+            </p>
+            
+            <div style="display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:15px; margin:25px 0;">
+                <div class="stat-card" style="background:var(--primary); color:white; padding:20px; border-radius:12px;">
+                    <div style="font-size:2rem; font-weight:bold;">18</div>
+                    <div>Теоретических вопросов</div>
+                </div>
+                <div class="stat-card" style="background:var(--secondary); color:white; padding:20px; border-radius:12px;">
+                    <div style="font-size:2rem; font-weight:bold;">24</div>
+                    <div>Практических задачи</div>
+                </div>
+                <div class="stat-card" style="background:var(--accent); color:white; padding:20px; border-radius:12px;">
+                    <div style="font-size:2rem; font-weight:bold;">10</div>
+                    <div>Вопросов в тесте</div>
+                </div>
+            </div>
+            
+            <div class="warning-box" style="margin:25px 0;">
+                <strong>💡 Как работать с курсом:</strong>
+                <ol style="margin-left:20px; margin-top:10px;">
+                    <li>Проходите модули последовательно или выбирайте нужную тему в меню</li>
+                    <li>Изучайте теорию и сразу закрепляйте практикой</li>
+                    <li>Используйте интерактивные калькуляторы для понимания методов</li>
+                    <li>Пройдите итоговый тест для самопроверки</li>
+                </ol>
+            </div>
+            
+            <button class="btn btn-success" style="padding:15px 40px; font-size:1.1rem;" onclick="loadLesson(courseData.modules[0].lessons[0])">
+                🚀 Начать обучение
+            </button>
+        </div>
+    `;
+}
+
+// ==================== INTERACTIVE FUNCTIONS ====================
+function checkSqrtGuess() {
+    const guess = parseFloat(document.getElementById('sqrtGuess').value);
+    const exact = Math.sqrt(2);
+    const result = document.getElementById('sqrtResult');
+    
+    if(isNaN(guess)) { alert('Введите число!'); return; }
+    
+    const error = Math.abs(guess - exact);
+    const relError = (error / exact * 100).toFixed(3);
+    
+    let msg = error < 0.001 ? '🎉 Отлично!' : error < 0.01 ? '👍 Хорошо!' : '📊 Попробуйте ещё!';
+    result.innerHTML = `<p><strong>Точное:</strong> ${exact.toFixed(10)}<br><strong>Ваш ответ:</strong> ${guess}<br><strong>Погрешность:</strong> ${relError}%<br>${msg}</p>`;
+    result.classList.add('show');
+}
+
+function calcErrors() {
+    const exact = parseFloat(document.getElementById('exactVal').value);
+    const approx = parseFloat(document.getElementById('approxVal').value);
+    if(isNaN(exact) || isNaN(approx) || exact === 0) { alert('Введите корректные значения!'); return; }
+    
+    const delta = Math.abs(exact - approx);
+    const deltaRel = (delta / Math.abs(exact) * 100).toFixed(4);
+    
+    document.getElementById('resDelta').textContent = delta.toFixed(6);
+    document.getElementById('resDeltaRel').textContent = deltaRel + '%';
+    document.getElementById('errorAdvice').textContent = deltaRel < 1 ? '✅ Отличная точность!' : deltaRel < 5 ? '👍 Хорошая точность' : '⚠️ Погрешность велика';
+    document.getElementById('errorResult').classList.add('show');
+}
+
+function analyzeRoots() {
+    const eq = document.getElementById('rootEqSelect').value;
+    const results = {
+        'x+2-5^x': 'Корень на [0,1]: f(0)=1>0, f(1)=-2<0',
+        'sin-x^2+1': 'Два корня: на [-2,-1] и [1,2]',
+        '2ln-x-1/x': 'Корень на [1,2]: f(1)=-1<0, f(2)=0.386>0',
+        'x^3+x-1': 'Корень на [0,1]: f(0)=-1<0, f(1)=1>0',
+        'x^5+2x+5': 'Корень на [-2,-1]: функция возрастает, один корень'
+    };
+    document.getElementById('rootsAnalysis').innerHTML = `<p><strong>Результат:</strong> ${results[eq]}</p>`;
+    document.getElementById('rootsAnalysis').classList.add('show');
+    drawRootGraph(eq);
+}
+
+function drawRootGraph(eq) {
+    const canvas = document.getElementById('rootCanvas');
+    if(!canvas) return;
+    const ctx = canvas.getContext('2d');
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    
+    // Axes
+    ctx.strokeStyle = '#64748b'; ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(50, 250); ctx.lineTo(650, 250); ctx.moveTo(50, 50); ctx.lineTo(50, 290); ctx.stroke();
+    
+    // Function plot
+    const f = {
+        'x+2-5^x': x => x + 2 - Math.pow(5, x),
+        'sin-x^2+1': x => Math.sin(x) - x*x + 1,
+        '2ln-x-1/x': x => 2*Math.log(x) - 1/x,
+        'x^3+x-1': x => x*x*x + x - 1,
+        'x^5+2x+5': x => Math.pow(x, 5) + 2*x + 5
+    }[eq];
+    
+    ctx.strokeStyle = '#4f46e5'; ctx.lineWidth = 2; ctx.beginPath();
+    for(let px = 50; px <= 650; px++) {
+        const x = (px - 50) / 100 - 2;
+        const y = f(x);
+        const py = 250 - y * 30;
+        if(px === 50) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+    }
+    ctx.stroke();
+    
+    // Root line
+    ctx.strokeStyle = '#f59e0b'; ctx.setLineDash([5,5]);
+    ctx.beginPath(); ctx.moveTo(150, 50); ctx.lineTo(150, 290); ctx.stroke(); ctx.setLineDash([]);
+}
+
+// Bisection method
+let bisectState = { a:1, b:2, iter:0, history:[], eps:0.001, func:'x2-2' };
+
+function runBisectionAuto() {
+    bisectState = {
+        a: parseFloat(document.getElementById('bisectA').value),
+        b: parseFloat(document.getElementById('bisectB').value),
+        eps: parseFloat(document.getElementById('bisectEps').value),
+        func: document.getElementById('bisectFunc').value,
+        iter: 0, history: []
+    };
+    
+    const f = getBisectFunc(bisectState.func);
+    if(f(bisectState.a) * f(bisectState.b) >= 0) { alert('f(a) и f(b) должны быть разных знаков!'); return; }
+    
+    animateBisection();
+}
+
+function runBisectionStep() {
+    if(bisectState.iter === 0) {
+        bisectState = {
+            a: parseFloat(document.getElementById('bisectA').value),
+            b: parseFloat(document.getElementById('bisectB').value),
+            eps: parseFloat(document.getElementById('bisectEps').value),
+            func: document.getElementById('bisectFunc').value,
+            iter: 0, history: []
+        };
+        const f = getBisectFunc(bisectState.func);
+        if(f(bisectState.a) * f(bisectState.b) >= 0) { alert('f(a) и f(b) должны быть разных знаков!'); return; }
+    }
+    
+    const f = getBisectFunc(bisectState.func);
+    const { a, b, eps, iter } = bisectState;
+    const c = (a + b) / 2;
+    const fc = f(c);
+    const error = (b - a) / 2;
+    
+    bisectState.history.push({ iter: iter+1, a, b, c, fc, error });
+    updateBisectionTable();
+    
+    if(Math.abs(fc) < eps || error < eps) {
+        document.getElementById('bisectResult').innerHTML = `<p>✅ Корень найден: <strong>${c.toFixed(6)}</strong></p>`;
+        document.getElementById('bisectResult').classList.add('show');
+        return;
+    }
+    
+    if(f(a) * fc < 0) bisectState.b = c; else bisectState.a = c;
+    bisectState.iter++;
+    drawBisectionGraph();
+}
+
+function resetBisection() {
+    bisectState = { a:1, b:2, iter:0, history:[], eps:0.001, func:'x2-2' };
+    document.querySelector('#bisectTable tbody').innerHTML = '<tr><td colspan="6" class="text-center">Нажмите "Запустить" или "Шаг"</td></tr>';
+    document.getElementById('bisectResult').classList.remove('show');
+    drawBisectionGraph();
+}
+
+function getBisectFunc(name) {
+    return {
+        'x2-2': x => x*x - 2,
+        'x3-x-2': x => x*x*x - x - 2,
+        'x3+x-1': x => x*x*x + x - 1
+    }[name];
+}
+
+function updateBisectionTable() {
+    const tbody = document.querySelector('#bisectTable tbody');
+    if(bisectState.history.length === 1) tbody.innerHTML = '';
+    const h = bisectState.history[bisectState.history.length-1];
+    const row = tbody.insertRow();
+    row.innerHTML = `<td>${h.iter}</td><td>${h.a.toFixed(6)}</td><td>${h.b.toFixed(6)}</td><td><strong>${h.c.toFixed(6)}</strong></td><td>${h.fc.toFixed(6)}</td><td>${h.error.toFixed(6)}</td>`;
+}
+
+function drawBisectionGraph() {
+    const canvas = document.getElementById('bisectCanvas');
+    if(!canvas) return;
+    const ctx = canvas.getContext('2d');
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    
+    const f = getBisectFunc(bisectState.func);
+    ctx.strokeStyle = '#4f46e5'; ctx.lineWidth = 2; ctx.beginPath();
+    for(let px = 50; px <= 650; px++) {
+        const x = (px - 50) / 100 + 0.5;
+        const y = f(x);
+        const py = 200 - y * 25;
+        if(px === 50) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+    }
+    ctx.stroke();
+    
+    // Iterations
+    bisectState.history.forEach((h, i) => {
+        const x = (h.c - 0.5) * 100 + 50;
+        const y = 200 - f(h.c) * 25;
+        ctx.fillStyle = i === bisectState.history.length-1 ? '#dc2626' : '#059669';
+        ctx.beginPath(); ctx.arc(x, y, 5, 0, 2*Math.PI); ctx.fill();
+    });
+}
+
+// System solver
+function solveGaussJordanInteractive() {
+    const a = [
+        [parseFloat(document.getElementById('g1a').value), parseFloat(document.getElementById('g1b').value), parseFloat(document.getElementById('g1c').value), parseFloat(document.getElementById('g1d').value)],
+        [parseFloat(document.getElementById('g2a').value), parseFloat(document.getElementById('g2b').value), parseFloat(document.getElementById('g2c').value), parseFloat(document.getElementById('g2d').value)],
+        [parseFloat(document.getElementById('g3a').value), parseFloat(document.getElementById('g3b').value), parseFloat(document.getElementById('g3c').value), parseFloat(document.getElementById('g3d').value)]
+    ];
+    
+    // Simple Gauss-Jordan for 3x3
+    const n = 3;
+    for(let k = 0; k < n; k++) {
+        // Find pivot
+        let maxRow = k;
+        for(let i = k+1; i < n; i++) if(Math.abs(a[i][k]) > Math.abs(a[maxRow][k])) maxRow = i;
+        [a[k], a[maxRow]] = [a[maxRow], a[k]];
+        
+        // Normalize pivot row
+        const pivot = a[k][k];
+        for(let j = k; j <= n; j++) a[k][j] /= pivot;
+        
+        // Eliminate column
+        for(let i = 0; i < n; i++) {
+            if(i !== k) {
+                const factor = a[i][k];
+                for(let j = k; j <= n; j++) a[i][j] -= factor * a[k][j];
+            }
+        }
+    }
+    
+    const sol = [a[0][3], a[1][3], a[2][3]];
+    document.getElementById('gaussSolution').textContent = `x = ${sol[0].toFixed(4)}, y = ${sol[1].toFixed(4)}, z = ${sol[2].toFixed(4)}`;
+    document.getElementById('gaussCheck').textContent = 'Проверка: подставьте значения в исходные уравнения ✓';
+    document.getElementById('gaussResult').classList.add('show');
+}
+
+// Integration
+function drawRectangles() { drawIntegration('rect'); }
+function drawTrapezoids() { drawIntegration('trap'); }
+
+function drawIntegration(method) {
+    const func = document.getElementById('intFunc').value;
+    const a = parseFloat(document.getElementById('intA').value);
+    const b = parseFloat(document.getElementById('intB').value);
+    const n = parseInt(document.getElementById('intN').value);
+    
+    const f = { 'x2': x => x*x, 'sin': x => Math.sin(x), 'exp': x => Math.exp(x) }[func];
+    const exact = { 'x2': () => (b**3-a**3)/3, 'sin': () => -Math.cos(b)+Math.cos(a), 'exp': () => Math.exp(b)-Math.exp(a) }[func]();
+    
+    const canvas = document.getElementById('intCanvas');
+    const ctx = canvas.getContext('2d');
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    
+    // Scale
+    const scaleX = (canvas.width - 100) / (b - a);
+    const scaleY = 80;
+    const offsetX = 60;
+    const offsetY = canvas.height - 40;
+    
+    // Axes
+    ctx.strokeStyle = '#64748b'; ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(offsetX, offsetY); ctx.lineTo(canvas.width-20, offsetY);
+    ctx.moveTo(offsetX, 30); ctx.lineTo(offsetX, offsetY); ctx.stroke();
+    
+    // Function
+    ctx.strokeStyle = '#4f46e5'; ctx.lineWidth = 2; ctx.beginPath();
+    for(let px = offsetX; px <= canvas.width-20; px++) {
+        const x = (px - offsetX) / scaleX + a;
+        const y = f(x);
+        const py = offsetY - y * scaleY;
+        if(px === offsetX) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+    }
+    ctx.stroke();
+    
+    // Method visualization
+    const h = (b - a) / n;
+    ctx.fillStyle = method === 'rect' ? 'rgba(79,70,229,0.2)' : 'rgba(5,150,105,0.2)';
+    ctx.strokeStyle = method === 'rect' ? '#4f46e5' : '#059669';
+    
+    for(let i = 0; i < n; i++) {
+        const x0 = a + i*h, x1 = a + (i+1)*h;
+        if(method === 'rect') {
+            const xm = (x0 + x1) / 2;
+            const ym = f(xm);
+            const px0 = offsetX + (x0-a)*scaleX;
+            const px1 = offsetX + (x1-a)*scaleX;
+            const py = offsetY - ym * scaleY;
+            ctx.fillRect(px0, py, px1-px0, offsetY-py);
+            ctx.strokeRect(px0, py, px1-px0, offsetY-py);
+        } else {
+            const y0 = f(x0), y1 = f(x1);
+            const px0 = offsetX + (x0-a)*scaleX;
+            const px1 = offsetX + (x1-a)*scaleX;
+            const py0 = offsetY - y0*scaleY;
+            const py1 = offsetY - y1*scaleY;
+            ctx.beginPath();
+            ctx.moveTo(px0, offsetY); ctx.lineTo(px0, py0); ctx.lineTo(px1, py1); ctx.lineTo(px1, offsetY); ctx.closePath();
+            ctx.fill(); ctx.stroke();
+        }
+    }
+    
+    // Calculate result
+    let approx = 0;
+    if(method === 'rect') {
+        for(let i = 0; i < n; i++) {
+            const xm = a + (i+0.5)*h;
+            approx += f(xm);
+        }
+        approx *= h;
+    } else {
+        approx = (f(a) + f(b)) / 2;
+        for(let i = 1; i < n; i++) approx += f(a + i*h);
+        approx *= h;
+    }
+    
+    const error = Math.abs(approx - exact);
+    document.getElementById('intApprox').textContent = approx.toFixed(6);
+    document.getElementById('intExact').textContent = exact.toFixed(6);
+    document.getElementById('intError').textContent = `${error.toFixed(6)} (${(error/Math.abs(exact)*100).toFixed(3)}%)`;
+    document.getElementById('intResult').classList.add('show');
+}
+
+// Quiz
+let quizState = { current: 0, score: 0 };
+
+function loadQuiz() {
+    quizState = { current: 0, score: 0 };
+    document.getElementById('sectionTitle').textContent = 'Итоговый тест (10 вопросов)';
+    
+    let html = `<div class="progress-bar"><div class="progress-fill" id="quizProgress"></div></div><div id="quizContainer"></div>`;
+    document.getElementById('contentContainer').innerHTML = html;
+    
+    showQuizQuestion();
+}
+
+function showQuizQuestion() {
+    const q = quizData[quizState.current];
+    document.getElementById('quizProgress').style.width = `${(quizState.current+1)*10}%`;
+    
+    let html = `<div class="quiz-question">${quizState.current+1}. ${q.q}</div><div class="quiz-options">`;
+    q.options.forEach((opt, i) => {
+        html += `<div class="quiz-option" onclick="selectQuizAnswer(${i})">${opt}</div>`;
+    });
+    html += '</div>';
+    document.getElementById('quizContainer').innerHTML = html;
+}
+
+function selectQuizAnswer(selected) {
+    const correct = quizData[quizState.current].correct;
+    const options = document.querySelectorAll('.quiz-option');
+    options.forEach((opt, i) => {
+        opt.onclick = null;
+        if(i === correct) opt.classList.add('correct');
+        else if(i === selected) opt.classList.add('incorrect');
+    });
+    
+    if(selected === correct) quizState.score++;
+    
+    setTimeout(() => {
+        quizState.current++;
+        if(quizState.current < quizData.length) showQuizQuestion();
+        else showQuizResult();
+    }, 1200);
+}
+
+function showQuizResult() {
+    state.quizScore = quizState.score;
+    state.quizCompleted = true;
+    saveState();
+    
+    document.getElementById('contentContainer').innerHTML = `
+        <div class="result-box show" style="text-align:center; padding:30px;">
+            <h3 style="font-size:2rem; margin-bottom:20px;">🎉 Тест завершён!</h3>
+            <p style="font-size:3rem; font-weight:bold; margin:20px 0;">${quizState.score}/10</p>
+            <p style="margin-bottom:25px;">
+                ${quizState.score >= 8 ? '🏆 Отлично! Вы готовы к экзамену!' :
+                  quizState.score >= 5 ? '👍 Хорошо! Повторите сложные темы.' :
+                  '📚 Рекомендуем ещё раз проработать материал.'}
+            </p>
+            <button class="btn btn-primary" onclick="loadQuiz()">Пройти ещё раз</button>
+            <button class="btn btn-success" onclick="showSection('formulas')">📝 Перейти к формулам</button>
+        </div>
+    `;
+}
+
+// Utility functions
+function toggleSolution(id) {
+    document.getElementById(id).classList.toggle('show');
+}
+
+function checkSit(num, correct) {
+    const selected = document.getElementById(`sit${num}`).value;
+    const result = document.getElementById(`sit${num}Result`);
+    
+    if(!selected) { alert('Выберите вариант!'); return; }
+    
+    if(selected === correct) {
+        result.innerHTML = `<p style="color:var(--secondary);">✅ Правильно! ${getSitFeedback(num)}</p>`;
+        result.classList.remove('error');
+    } else {
+        result.innerHTML = `<p style="color:var(--danger);">❌ Не совсем. Правильный ответ: ${getCorrectName(correct)}. ${getSitFeedback(num)}</p>`;
+        result.classList.add('error');
+    }
+    result.classList.add('show');
+}
+
+function getCorrectName(val) {
+    return { 'rect': 'Прямоугольники', 'trap': 'Трапеции', 'simp': 'Симпсон', 'gauss': 'Гаусс', 'adapt': 'Адаптивные методы' }[val];
+}
+
+function getSitFeedback(num) {
+    return {
+        1: 'Для табличных данных с равноотстоящими узлами метод трапеций — оптимальный баланс простоты и точности.',
+        2: 'Формулы Гаусса дают высокую точность при минимальном числе вычислений функции.',
+        3: 'При особенностях функции лучше использовать адаптивные методы, которые автоматически уменьшают шаг в проблемных зонах.'
+    }[num];
+}
+
+function showSection(section) {
+    if(section === 'formulas') {
+        document.getElementById('sectionTitle').textContent = '📝 Шпаргалка: Главные формулы';
+        document.getElementById('contentContainer').innerHTML = `
+            <div class="grid-2" style="display:grid; grid-template-columns:repeat(auto-fit,minmax(300px,1fr)); gap:15px;">
+                <div class="card"><h4>🔢 Погрешности</h4><div class="formula-box">Δ = |x_точн − x_прибл|<br>δ = (Δ/|x_точн|)×100%</div></div>
+                <div class="card"><h4>🔍 Бисекция</h4><div class="formula-box">c=(a+b)/2<br>Если f(a)f(c)<0 → b=c<br>Погрешность: (b₀−a₀)/2ⁿ</div></div>
+                <div class="card"><h4>📈 Ньютон</h4><div class="formula-box">xₙ₊₁ = xₙ − f(xₙ)/f'(xₙ)</div></div>
+                <div class="card"><h4>🔧 Зейдель</h4><div class="formula-box">x₁⁽ᵏ⁺¹⁾ = (b₁−a₁₂x₂⁽ᵏ⁾−a₁₃x₃⁽ᵏ⁾)/a₁₁<br>x₂⁽ᵏ⁺¹⁾ использует новое x₁!</div></div>
+                <div class="card"><h4>📐 Трапеции</h4><div class="formula-box">S ≈ h·[f₀/2+f₁+...+fₙ/2]</div></div>
+                <div class="card"><h4>🎯 Симпсон</h4><div class="formula-box">S ≈ h/3·[f₀+4f₁+2f₂+...+fₙ]<br>n — чётное</div></div>
+            </div>
+        `;
+    } else if(section === 'calculator') {
+        document.getElementById('sectionTitle').textContent = '🧮 Интерактивные калькуляторы';
+        document.getElementById('contentContainer').innerHTML = `
+            <div class="interactive-panel">
+                <h4>🔢 Калькулятор погрешностей</h4>
+                <div class="input-group"><label>Точное:</label><input type="number" id="calcExact" step="any"></div>
+                <div class="input-group"><label>Приближённое:</label><input type="number" id="calcApprox" step="any"></div>
+                <button class="btn btn-primary" onclick="calcErrors()">Рассчитать</button>
+                <div id="calcResult" class="result-box"><p>Δ = <span id="resDelta">—</span>, δ = <span id="resDeltaRel">—</span></p></div>
+            </div>
+            <div class="interactive-panel">
+                <h4>🔍 Метод бисекции</h4>
+                <div class="input-group"><label>Уравнение:</label><select id="bisectFunc"><option value="x2-2">x²−2=0</option><option value="x3-x-2">x³−x−2=0</option></select></div>
+                <div class="input-group"><label>[a,b]:</label><input type="number" id="bisectA" value="1"><input type="number" id="bisectB" value="2"></div>
+                <button class="btn btn-success" onclick="runBisectionAuto()">Найти корень</button>
+                <div id="bisectResult" class="result-box"></div>
+            </div>
+        `;
+    } else if(section === 'exam') {
+        loadQuiz();
+    }
+}
+
+function exportProgress() {
+    const data = {
+        completedLessons: state.completedLessons,
+        quizScore: state.quizScore,
+        date: new Date().toLocaleString('ru-RU')
+    };
+    const blob = new Blob([JSON.stringify(data, null, 2)], {type: 'application/json'});
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url; a.download = 'progress_numerical_methods.json';
+    a.click();
+    alert('📥 Прогресс экспортирован!');
+}
+
+function updateProgress() {
+    const completed = state.completedLessons.length;
+    const total = courseData.modules.reduce((sum, m) => sum + m.lessons.length, 0);
+    const hours = Math.round(completed / total * courseData.totalHours);
+    
+    document.getElementById('completedLessons').textContent = `${completed}/${total}`;
+    document.getElementById('totalHours').textContent = `${hours}/${courseData.totalHours}`;
+    document.getElementById('courseProgress').textContent = `${Math.round(completed/total*100)}%`;
+}
+
+function initCanvases() {
+    // Initialize any canvas elements if needed
+    if(document.getElementById('bisectCanvas')) drawBisectionGraph();
+}
+</script>
+
+</body>
+</html>
